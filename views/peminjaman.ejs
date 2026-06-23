@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border h-fit">
+        <h2 class="text-lg font-bold mb-4">Form Pinjam Barang</h2>
+        <form action="/peminjaman/add" method="POST" class="space-y-3 text-xs">
+            <div>
+                <label class="block font-bold mb-0.5">Pilih Barang</label>
+                <select name="asetId" class="w-full border p-2 rounded bg-gray-50 text-sm">
+                    <% aset.forEach(a => { %>
+                        <option value="<%= a.id %>"><%= a.nama %> (Tersedia: <%= a.tersedia %>)</option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold mb-0.5">Nama Peminjam</label>
+                <input type="text" name="namaPeminjam" required class="w-full border p-2 rounded text-sm">
+            </div>
+            <div>
+                <label class="block font-bold mb-0.5">Domisili</label>
+                <select name="domisili" class="w-full border p-2 rounded bg-gray-50 text-sm">
+                    <option value="warga">Warga Asli Kampung</option>
+                    <option value="luar">Warga Luar Kampung</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold mb-0.5">Jumlah Pinjam</label>
+                <input type="number" name="jumlah" value="1" min="1" required class="w-full border p-2 rounded text-sm">
+            </div>
+            <div>
+                <label class="block font-bold mb-0.5">No HP Aktif</label>
+                <input type="text" name="hp" required class="w-full border p-2 rounded text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-bold mb-0.5">Tgl Pinjam</label>
+                    <input type="date" name="tglPinjam" required class="w-full border p-2 rounded text-sm">
+                </div>
+                <div>
+                    <label class="block font-bold mb-0.5">Tgl Kembali</label>
+                    <input type="date" name="tglBalik" required class="w-full border p-2 rounded text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold mb-0.5">Alamat Lengkap</label>
+                <textarea name="alamat" required class="w-full border p-2 rounded text-sm h-16"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-slate-800 text-white font-bold py-2 rounded shadow text-sm">Ajukan Pinjaman</button>
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-sm border lg:col-span-2 overflow-x-auto">
+        <h2 class="text-lg font-bold mb-4">Log Transaksi Peminjaman</h2>
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase tracking-wider">
+                    <th class="p-3">Peminjam</th>
+                    <th class="p-3">Barang</th>
+                    <th class="p-3">Jumlah</th>
+                    <th class="p-3">Total Biaya</th>
+                    <th class="p-3">Status</th>
+                    <% if(user.role === 'admin') { %> <th class="p-3">Aksi</th> <% } %>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                <% peminjaman.reverse().forEach(p => { %>
+                <tr>
+                    <td class="p-3 font-semibold"><%= p.namaPeminjam %><br><span class="text-[10px] text-gray-400"><%= p.hp %></span></td>
+                    <td class="p-3"><%= p.barang %></td>
+                    <td class="p-3"><%= p.jumlah %> unit</td>
+                    <td class="p-3 font-bold text-slate-700">Rp <%= p.totalBiaya.toLocaleString('id-ID') %></td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded font-bold <%= p.status==='Kembali'?'text-gray-500 bg-gray-100':'text-amber-600 bg-amber-50' %>">
+                            <%= p.status %>
+                        </span>
+                    </td>
+                    <% if(user.role === 'admin') { %>
+                    <td class="p-3">
+                        <% if(p.status === 'Dipinjam') { %>
+                            <form action="/peminjaman/kembali/<%= p.id %>" method="POST">
+                                <button type="submit" class="bg-blue-600 text-white font-bold px-2 py-1 rounded text-[10px]">Konfirmasi Selesai</button>
+                            </form>
+                        <% } else { %> - <% } %>
+                    </td>
+                    <% } %>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>

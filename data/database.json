@@ -1,0 +1,111 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "$2a$10$mKkwXtS16u4UbNRmwZzeteGbAq8NWbtsMGuz0omedHS7wy.2ODuHa",
+      "nama": "Admin Kampung",
+      "role": "admin",
+      "foto": "/uploads/avatar-1782216874573-425034326.jpg"
+    },
+    {
+      "id": 2,
+      "username": "warga",
+      "password": "$2a$10$xxtVZs18ro5Tk2DoAp32sO82vPVwiO5bEt1qvneaAXMtU4c7aDJam",
+      "nama": "Slamet",
+      "role": "warga",
+      "foto": "/uploads/default.png"
+    }
+  ],
+  "warga": [
+    {
+      "id": 1,
+      "nama": "Slamet",
+      "rt": "01",
+      "umur": 45,
+      "hp": "08123456789"
+    },
+    {
+      "id": 2,
+      "nama": "Budi",
+      "rt": "02",
+      "umur": 30,
+      "hp": "08776543210"
+    },
+    {
+      "id": 3,
+      "nama": "Anisa",
+      "rt": "01",
+      "umur": 25,
+      "hp": "08991122334"
+    }
+  ],
+  "iuran": [
+    {
+      "id": 1,
+      "wargaId": 1,
+      "bulan": "Januari",
+      "metode": "Tunai",
+      "bukti": "",
+      "status": "Berhasil",
+      "nominal": 5000
+    },
+    {
+      "id": 1782214509516,
+      "wargaId": 1,
+      "bulan": "Januari",
+      "metode": "Tunai",
+      "bukti": "",
+      "status": "Berhasil",
+      "nominal": 5000
+    },
+    {
+      "id": 1782215126010,
+      "wargaId": 2,
+      "bulan": "Januari",
+      "metode": "Tunai",
+      "bukti": "",
+      "status": "Berhasil",
+      "nominal": 5000
+    }
+  ],
+  "aset": [
+    {
+      "id": 1,
+      "nama": "Tenda Pernikahan",
+      "total": 2,
+      "tersedia": 2,
+      "lokasi": "Gudang RT 01",
+      "sewaWarga": 50000,
+      "sewaLuar": 150000,
+      "hpGudang": "08123456789"
+    },
+    {
+      "id": 1782214950482,
+      "nama": "kursi",
+      "total": 298,
+      "tersedia": 243,
+      "lokasi": "gudang los kulon",
+      "sewaWarga": 300,
+      "sewaLuar": 600,
+      "hpGudang": "08546854115"
+    }
+  ],
+  "peminjaman": [
+    {
+      "id": 1782214974532,
+      "barang": "kursi",
+      "asetId": 1782214950482,
+      "namaPeminjam": "asss",
+      "domisili": "warga",
+      "jumlah": 55,
+      "alamat": "bbbb",
+      "hp": "054558544244",
+      "tglPinjam": "2026-06-27",
+      "tglBalik": "2026-06-30",
+      "totalBiaya": 16500,
+      "status": "Dipinjam"
+    }
+  ],
+  "bukutamu": []
+}

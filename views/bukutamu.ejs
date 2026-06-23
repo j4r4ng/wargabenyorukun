@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+
+<div class="flex flex-col space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">📖 Buku Tamu Digital</h1>
+            <p class="text-xs text-gray-500 mt-1">Pencatatan riwayat kunjungan tamu, dinas, maupun masyarakat dari luar wilayah kampung.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-fit">
+            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="p-1 bg-indigo-50 text-indigo-600 rounded">✍️</span> Catat Tamu Baru
+            </h2>
+            <form action="/bukutamu/add" method="POST" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">Nama Pengunjung</label>
+                    <input type="text" name="nama" required placeholder="Contoh: Dr. H. Ahmad" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">Asal / Instansi / Alamat</label>
+                    <input type="text" name="instansi" required placeholder="Contoh: Dinas Kesehatan / Dusun Sebelah" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">No. HP / WhatsApp Tamu</label>
+                    <input type="text" name="hp" required placeholder="Contoh: 0857xxxx" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">Maksud & Keperluan Kunjungan</label>
+                    <textarea name="keperluan" rows="3" required placeholder="Contoh: Koordinasi jadwal fogging demam berdarah..." class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-2 rounded text-sm shadow hover:bg-indigo-700 transition mt-2">Simpan Catatan Tamu</button>
+            </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 overflow-x-auto lg:col-span-2">
+            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="p-1 bg-slate-50 text-slate-600 rounded">📋</span> Daftar Kunjungan Tamu
+            </h2>
+            
+            <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b">
+                        <th class="p-3 font-semibold w-32">Waktu / Tanggal</th>
+                        <th class="p-3 font-semibold">Nama Tamu</th>
+                        <th class="p-3 font-semibold">Asal / Instansi</th>
+                        <th class="p-3 font-semibold">Keperluan</th>
+                        <th class="p-3 font-semibold">Kontak</th>
+                        <% if (user.role === 'admin') { %>
+                        <th class="p-3 font-semibold text-center w-20">Aksi</th>
+                        <% } %>
+                    </tr>
+                </thead>
+                <tbody class="divide-y text-slate-700">
+                    <% if (bukutamu.length === 0) { %>
+                        <tr>
+                            <td colspan="6" class="p-4 text-center text-gray-400 italic">Belum ada riwayat kunjungan tamu hari ini.</td>
+                        </tr>
+                    <% } %>
+                    <% bukutamu.reverse().forEach(item => { %> <tr class="hover:bg-slate-50/80 transition align-top">
+                        <td class="p-3 font-mono text-gray-500 text-[11px] leading-relaxed">
+                            <%= item.tanggal %>
+                        </td>
+                        <td class="p-3 font-bold text-slate-800"><%= item.nama %></td>
+                        <td class="p-3 text-gray-600"><%= item.instansi %></td>
+                        <td class="p-3 text-gray-600 leading-relaxed max-w-xs break-words"><%= item.keperluan %></td>
+                        <td class="p-3 whitespace-nowrap">
+                            <a href="https://wa.me/<%= item.hp %>" target="_blank" class="text-emerald-600 font-medium hover:underline">
+                                💬 <%= item.hp %>
+                            </a>
+                        </td>
+                        <% if (user.role === 'admin') { %>
+                        <td class="p-3 text-center">
+                            <form action="/bukutamu/delete/<%= item.id %>" method="POST" onsubmit="return confirm('Hapus catatan tamu ini?');">
+                                <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 transition text-[11px]">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                        <% } %>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

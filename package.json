@@ -1,0 +1,16 @@
+{
+  "name": "data-kampung-stb",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Kampung Ringan untuk STB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^6.0.1",
+    "express": "^4.22.2",
+    "express-session": "^1.19.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

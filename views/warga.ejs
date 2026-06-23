@@ -1,0 +1,147 @@
+<%- include('partials/header') %>
+
+<div class="flex flex-col space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">👥 Data Kependudukan Warga</h1>
+            <p class="text-xs text-gray-500 mt-1">Manajemen data profil, wilayah RT, dan kontak warga kampung.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <% if (user.role === 'admin') { %>
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 h-fit">
+            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="p-1 bg-blue-50 text-blue-600 rounded">➕</span> Tambah Warga Baru
+            </h2>
+            <form action="/warga/add" method="POST" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">Nama Lengkap</label>
+                    <input type="text" name="nama" required placeholder="Contoh: Slamet Riyadi" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-gray-600 mb-1">RT</label>
+                        <input type="text" name="rt" required placeholder="Contoh: 01" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-600 mb-1">Umur (Tahun)</label>
+                        <input type="number" name="umur" required placeholder="0" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">No. HP / WhatsApp</label>
+                    <input type="text" name="hp" required placeholder="Contoh: 081234xxxxxx" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 rounded text-sm shadow hover:bg-blue-700 transition mt-2">Simpan Data Warga</button>
+            </form>
+        </div>
+        <% } %>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 overflow-x-auto <%= user.role === 'admin' ? 'lg:col-span-2' : 'lg:col-span-3' %>">
+            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="p-1 bg-slate-50 text-slate-600 rounded">📋</span> Daftar Warga
+            </h2>
+            
+            <table class="w-full text-left text-xs border-collapse min-w-[500px]">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b">
+                        <th class="p-3 font-semibold">Nama Warga</th>
+                        <th class="p-3 font-semibold text-center">RT</th>
+                        <th class="p-3 font-semibold text-center">Umur</th>
+                        <th class="p-3 font-semibold">No. HP</th>
+                        <% if (user.role === 'admin') { %>
+                        <th class="p-3 font-semibold text-center">Aksi</th>
+                        <% } %>
+                    </tr>
+                </thead>
+                <tbody class="divide-y text-slate-700">
+                    <% if (warga.length === 0) { %>
+                        <tr>
+                            <td colspan="5" class="p-4 text-center text-gray-400 italic">Belum ada data warga terdaftar.</td>
+                        </tr>
+                    <% } %>
+                    <% warga.forEach(item => { %>
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-3 font-bold text-slate-800"><%= item.nama %></td>
+                        <td class="p-3 text-center text-gray-600">RT <%= item.rt %></td>
+                        <td class="p-3 text-center text-gray-600"><%= item.umur %> Thn</td>
+                        <td class="p-3">
+                            <a href="https://wa.me/<%= item.hp %>" target="_blank" class="text-emerald-600 font-medium hover:underline flex items-center gap-1">
+                                💬 <%= item.hp %>
+                            </a>
+                        </td>
+                        <% if (user.role === 'admin') { %>
+                        <td class="p-3 text-center">
+                            <button onclick="openEditWargaModal('<%= JSON.stringify(item) %>')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-sm transition">
+                                Edit
+                            </button>
+                        </td>
+                        <% } %>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<% if (user.role === 'admin') { %>
+<div id="editWargaModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-150">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+            <h3 class="text-base font-bold text-slate-800">✏️ Edit Profil Warga</h3>
+            <button onclick="closeEditWargaModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
+        </div>
+        <form id="editWargaForm" method="POST" class="space-y-3 text-xs">
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Nama Lengkap</label>
+                <input type="text" name="nama" id="edit_nama" required class="w-full border p-2 rounded text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">RT</label>
+                    <input type="text" name="rt" id="edit_rt" required class="w-full border p-2 rounded text-sm">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-600 mb-1">Umur (Tahun)</label>
+                    <input type="number" name="umur" id="edit_umur" required class="w-full border p-2 rounded text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">No. HP / WhatsApp</label>
+                <input type="text" name="hp" id="edit_hp" required class="w-full border p-2 rounded text-sm">
+            </div>
+            <div class="flex space-x-2 pt-2 justify-end">
+                <button type="button" onclick="closeEditWargaModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-xs font-bold">Batal</button>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded text-xs font-bold shadow">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditWargaModal(dataString) {
+        const item = JSON.parse(dataString);
+        
+        // Atur action form secara dinamis mengarah ke id warga
+        document.getElementById('editWargaForm').action = '/warga/edit/' + item.id;
+        
+        // Isi nilai input form modal dengan data asli
+        document.getElementById('edit_nama').value = item.nama;
+        document.getElementById('edit_rt').value = item.rt;
+        document.getElementById('edit_umur').value = item.umur;
+        document.getElementById('edit_hp').value = item.hp;
+        
+        // Tampilkan modal
+        document.getElementById('editWargaModal').classList.remove('hidden');
+    }
+
+    function closeEditWargaModal() {
+        document.getElementById('editWargaModal').classList.add('hidden');
+    }
+</script>
+<% } %>
+
+<%- include('partials/footer') %>

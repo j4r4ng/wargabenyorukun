@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun Baru - Warga Benyo Rukun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100 w-full max-w-sm">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-slate-800">📝 Pendaftaran Akun</h1>
+            <p class="text-xs text-gray-400 mt-1">Buat akun akses mandiri khusus warga Benyo</p>
+        </div>
+
+        <% if (typeof msg !== 'undefined' && msg) { %>
+            <div class="p-2.5 mb-4 text-[11px] font-semibold rounded text-center <%= msg.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' %>">
+                <%= msg.text %>
+            </div>
+        <% } %>
+
+        <form action="/register" method="POST" class="space-y-3 text-xs">
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Nama Lengkap Anda</label>
+                <input type="text" name="nama" required placeholder="Contoh: Budi Santoso" class="w-full border p-2.5 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Username (Untuk Login)</label>
+                <input type="text" name="username" required placeholder="Contoh: budis" class="w-full border p-2.5 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Password</label>
+                <input type="password" name="password" required placeholder="••••••••" class="w-full border p-2.5 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Konfirmasi Password</label>
+                <input type="password" name="konfirmasi_password" required placeholder="••••••••" class="w-full border p-2.5 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded text-sm shadow transition mt-2">
+                Daftar Sekarang
+            </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
+            Sudah punya akun? 
+            <a href="/login" class="text-slate-700 font-bold hover:underline ml-1">Masuk Kembali</a>
+        </div>
+    </div>
+
+</body>
+</html>

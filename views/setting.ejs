@@ -1,0 +1,115 @@
+<%- include('partials/header') %>
+
+<div class="flex flex-col space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">⚙️ Pengaturan Akun</h1>
+            <p class="text-xs text-gray-500 mt-1">Perbarui informasi profil, keamanan password, dan konfigurasi aplikasi.</p>
+        </div>
+    </div>
+
+    <% if (typeof msg !== 'undefined' && msg) { %>
+        <div class="p-3 text-xs font-semibold rounded-lg <%= msg.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' %>">
+            <%= msg.text %>
+        </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center text-center h-fit">
+            <div class="relative w-24 h-24 mb-4">
+                <img src="<%= user.foto || '/uploads/default.png' %>" alt="Foto Profil" class="w-full h-full object-cover rounded-full border-4 border-slate-100 shadow-inner">
+                <span class="absolute bottom-0 right-0 px-2 py-0.5 text-[10px] font-bold uppercase rounded-full shadow-sm <%= user.role === 'admin' ? 'bg-rose-500 text-white' : 'bg-blue-500 text-white' %>">
+                    <%= user.role %>
+                </span>
+            </div>
+            <h2 class="text-base font-bold text-slate-800"><%= user.nama %></h2>
+            <p class="text-xs text-gray-400 mt-0.5">@<%= user.username %></p>
+            
+            <div class="w-full border-t my-4 pt-4 text-left text-xs space-y-2 text-slate-600">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">ID Pengguna:</span>
+                    <span class="font-mono">#<%= user.id %></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Hak Akses:</span>
+                    <span class="capitalize font-medium"><%= user.role %></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="p-1 bg-slate-50 text-slate-600 rounded">👤</span> Informasi Profil
+                </h3>
+                <form action="/setting/profile" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-gray-600 mb-1">Username (Tidak bisa diubah)</label>
+                            <input type="text" value="<%= user.username %>" disabled class="w-full bg-slate-50 border p-2 rounded text-sm text-gray-400 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-600 mb-1">Nama Tampilan</label>
+                            <input type="text" name="nama" value="<%= user.nama %>" required class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-slate-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-gray-600 mb-1">Ganti Foto Profil (Format: JPG/PNG, Max 2MB)</label>
+                        <input type="file" name="foto" accept="image/*" class="w-full border p-1.5 rounded text-sm file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-4 rounded text-xs shadow transition">Simpan Profil</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="p-1 bg-rose-50 text-rose-600 rounded">🔒</span> Keamanan Akun
+                </h3>
+                <form action="/setting/password" method="POST" class="space-y-4 text-xs">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-gray-600 mb-1">Password Baru</label>
+                            <input type="password" name="password_baru" required placeholder="••••••••" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-600 mb-1">Konfirmasi Password Baru</label>
+                            <input type="password" name="konfirmasi_password" required placeholder="••••••••" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-4 rounded text-xs shadow transition">Perbarui Password</button>
+                    </div>
+                </form>
+            </div>
+
+            <% if (user.role === 'admin') { %>
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="p-1 bg-amber-50 text-amber-600 rounded">🖥️</span> Status & Utilitas Sistem (Admin)
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-center text-xs">
+                    <div class="bg-slate-50 p-3 rounded-lg border">
+                        <span class="block text-gray-400 mb-0.5">Engine</span>
+                        <span class="font-mono font-bold text-slate-700">Node.js <%= process.version %></span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border">
+                        <span class="block text-gray-400 mb-0.5">Platform</span>
+                        <span class="font-bold text-slate-700 uppercase"><%= process.platform %></span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border col-span-2 md:col-span-1">
+                        <span class="block text-gray-400 mb-0.5">Database Lokasi</span>
+                        <span class="font-mono text-[11px] font-bold text-emerald-600">data/database.json</span>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

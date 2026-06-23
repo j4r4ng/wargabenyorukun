@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<h1 class="text-2xl font-bold mb-6 text-slate-800">Dashboard Utama</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Kas Iuran Bulanan</p>
+            <h3 class="text-3xl font-black text-emerald-600 mt-2">Rp <%= totalKas.toLocaleString('id-ID') %></h3>
+        </div>
+        <p class="text-xs text-gray-500 mt-4">*Hanya menghitung iuran warga yang telah disetujui admin.</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Grafik Demografi Warga per RT</p>
+        <div class="h-48">
+            <canvas id="chartDemografi"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('chartDemografi').getContext('2d');
+    const dataDemografi = <%- JSON.stringify(demografi) %>;
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(dataDemografi).map(rt => 'RT ' + rt),
+            datasets: [{
+                label: 'Jumlah Warga',
+                data: Object.values(dataDemografi),
+                backgroundColor: '#059669',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
+<%- include('partials/footer') %>

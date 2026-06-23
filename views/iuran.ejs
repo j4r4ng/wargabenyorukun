@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border h-fit">
+        <h2 class="text-lg font-bold mb-4">Form Pembayaran Iuran</h2>
+        <form action="/iuran/bayar" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold mb-1">Nama Warga</label>
+                <select name="wargaId" class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <% warga.forEach(w => { %>
+                        <option value="<%= w.id %>"><%= w.nama %> (RT <%= w.rt %>)</option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Bulan</label>
+                <select name="bulan" class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <% ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'].forEach(b => { %>
+                        <option value="<%= b %>"><%= b %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Metode Bayar</label>
+                <select name="metode" id="metode" onchange="toggleBukti()" class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer">Transfer</option>
+                </select>
+            </div>
+            <div id="input-bukti" class="hidden">
+                <label class="block text-xs font-bold mb-1 text-rose-600">Upload Bukti Transfer</label>
+                <input type="file" name="bukti" class="w-full text-xs">
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 text-white text-sm font-bold py-2 rounded shadow hover:bg-emerald-700">Kirim Pembayaran</button>
+        </form>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-sm border lg:col-span-2 overflow-x-auto">
+        <h2 class="text-lg font-bold mb-4">Daftar Transaksi Iuran</h2>
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase tracking-wider">
+                    <th class="p-3">Warga</th>
+                    <th class="p-3">Bulan</th>
+                    <th class="p-3">Metode</th>
+                    <th class="p-3">Bukti</th>
+                    <th class="p-3">Status</th>
+                    <% if(user.role === 'admin') { %> <th class="p-3">Aksi</th> <% } %>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                <% iuran.reverse().forEach(i => { %>
+                <tr>
+                    <td class="p-3 font-semibold"><%= i.namaWarga %></td>
+                    <td class="p-3"><%= i.bulan %></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-gray-100"><%= i.metode %></span></td>
+                    <td class="p-3">
+                        <% if(i.bukti) { %>
+                            <a href="<%= i.bukti %>" target="_blank" class="text-blue-500 underline font-bold">Lihat Bukti</a>
+                        <% } else { %> - <% } %>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 rounded font-bold <%= i.status==='Berhasil'?'text-emerald-600 bg-emerald-50': i.status==='Gagal'?'text-rose-600 bg-rose-50':'text-amber-600 bg-amber-50' %>">
+                            <%= i.status %>
+                        </span>
+                    </td>
+                    <% if(user.role === 'admin') { %>
+                    <td class="p-3 space-x-1 flex">
+                        <% if(i.status === 'Pending') { %>
+                            <form action="/iuran/aksi/<%= i.id %>/Berhasil" method="POST" class="inline">
+                                <button class="bg-emerald-500 text-white px-2 py-1 rounded text-[10px] font-bold">Setuju</button>
+                            </form>
+                            <form action="/iuran/aksi/<%= i.id %>/Gagal" method="POST" class="inline">
+                                <button class="bg-rose-500 text-white px-2 py-1 rounded text-[10px] font-bold">Tolak</button>
+                            </form>
+                        <% } else { %>
+                            <span class="text-gray-400 italic">Selesai</span>
+                        <% } %>
+                    </td>
+                    <% } %>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleBukti() {
+        const m = document.getElementById('metode').value;
+        document.getElementById('input-bukti').style.display = (m === 'Transfer') ? 'block' : 'none';
+    }
+</script>
+<%- include('partials/footer') %>

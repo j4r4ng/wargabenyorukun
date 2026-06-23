@@ -1,0 +1,110 @@
+<%- include('partials/header') %>
+
+<div class="flex flex-col space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">🔐 Manajemen Akun Pengguna</h1>
+            <p class="text-xs text-gray-500 mt-1">Panel khusus Admin untuk memantau hak akses, mereset password, dan menghapus akun pengguna sistem.</p>
+        </div>
+    </div>
+
+    <% if (typeof msg !== 'undefined' && msg) { %>
+        <div class="p-3 text-xs font-semibold rounded-lg <%= msg.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' %>">
+            <%= msg.text %>
+        </div>
+    <% } %>
+
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+        <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <span class="p-1 bg-slate-50 text-slate-600 rounded">👥</span> Daftar Semua Pengguna
+        </h2>
+        
+        <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+            <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b">
+                    <th class="p-3 font-semibold text-center w-16">Foto</th>
+                    <th class="p-3 font-semibold">Nama Lengkap</th>
+                    <th class="p-3 font-semibold">Username</th>
+                    <th class="p-3 font-semibold">Role / Hak Akses</th>
+                    <th class="p-3 font-semibold text-center w-48">Aksi Pengelolaan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y text-slate-700">
+                <% users.forEach(account => { %>
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="p-3 text-center">
+                        <img src="<%= account.foto || '/uploads/default.png' %>" alt="Avatar" class="w-8 h-8 rounded-full object-cover mx-auto border shadow-sm">
+                    </td>
+                    <td class="p-3 font-bold text-slate-800">
+                        <%= account.nama %>
+                        <% if (account.id === user.id) { %>
+                            <span class="ml-1 px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-normal">Anda</span>
+                        <% } %>
+                    </td>
+                    <td class="p-3 font-mono text-gray-600">@<%= account.username %></td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-0.5 rounded-full font-bold uppercase text-[10px] <%= account.role === 'admin' ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700' %>">
+                            <%= account.role %>
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex items-center justify-center space-x-2">
+                            <button onclick="openResetModal('<%= account.id %>', '<%= account.nama %>')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded text-[11px] shadow-sm transition">
+                                Ganti Password
+                            </button>
+                            
+                            <% if (account.id !== user.id) { %>
+                                <form action="/akun/delete/<%= account.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun milik <%= account.nama %> secara permanen?');" class="inline">
+                                    <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-2.5 py-1 rounded text-[11px] transition">
+                                        Hapus Akun
+                                    </button>
+                                </form>
+                            <% } else { %>
+                                <span class="text-gray-300 text-[11px] italic px-2.5 py-1">Tidak bisa dihapus</span>
+                            <% } %>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="resetModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-150">
+        <div class="flex items-center justify-between border-b pb-3 mb-4">
+            <h3 class="text-base font-bold text-slate-800">🔑 Paksa Ganti Password</h3>
+            <button onclick="closeResetModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold">&times;</button>
+        </div>
+        <p class="text-xs text-gray-500 mb-3">Mengubah password untuk pengguna: <span id="target_nama" class="font-bold text-slate-700"></span></p>
+        
+        <form id="resetForm" method="POST" class="space-y-4 text-xs">
+            <div>
+                <label class="block font-semibold text-gray-600 mb-1">Password Baru</label>
+                <input type="password" name="password_baru" required placeholder="Masukkan password baru minimum 6 karakter" class="w-full border p-2 rounded text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div class="flex space-x-2 pt-2 justify-end">
+                <button type="button" onclick="closeResetModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-xs font-bold">Batal</button>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded text-xs font-bold shadow">Simpan Password Baru</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openResetModal(id, nama) {
+        // Set action form dinamis mengarah ke ID user yang dipilih
+        document.getElementById('resetForm').action = '/akun/edit-password/' + id;
+        // Tampilkan nama target di teks panduan modal
+        document.getElementById('target_nama').innerText = nama;
+        // Buka modal
+        document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+        document.getElementById('resetModal').classList.add('hidden');
+    }
+</script>
+
+<%- include('partials/footer') %>

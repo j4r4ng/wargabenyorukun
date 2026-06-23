@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <title>Warga Benyo Rukun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <nav class="bg-slate-800 text-white w-full md:w-64 p-4 flex flex-col justify-between shadow-md">
+            <div>
+                <div class="flex items-center space-x-3 mb-6 p-2 border-b border-slate-700">
+                    <img src="<%= user.foto %>" class="w-10 h-10 rounded-full border border-gray-400 object-cover">
+                    <div>
+                        <h2 class="text-sm font-bold truncate w-40"><%= user.nama %></h2>
+                        <span class="text-xs text-emerald-400 capitalize bg-emerald-950 px-2 py-0.5 rounded-full"><%= user.role %></span>
+                    </div>
+                </div>
+                <div class="space-y-1 flex flex-row flex-wrap md:flex-col overflow-x-auto md:overflow-visible text-sm gap-2 md:gap-1">
+                    <a href="/" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='dashboard'?'bg-emerald-600':'' %>">📊 Dashboard</a>
+                    <a href="/warga" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='warga'?'bg-emerald-600':'' %>">👥 Data Warga</a>
+                    <a href="/iuran" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='iuran'?'bg-emerald-600':'' %>">💰 Iuran Bulanan</a>
+                    <a href="/aset" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='aset'?'bg-emerald-600':'' %>">📦 Aset Kampung</a>
+                    <a href="/peminjaman" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='peminjaman'?'bg-emerald-600':'' %>">🤝 Peminjaman</a>
+                    <a href="/bukutamu" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='bukutamu'?'bg-emerald-600':'' %>">📖 Buku Tamu</a>
+                    <a href="/setting" class="px-3 py-2 rounded block whitespace-nowrap <%= page==='setting'?'bg-emerald-600':'' %>">⚙️ Pengaturan</a>
+					<% if (user.role === 'admin') { %>
+					<a href="/akun" class="text-sm font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 border-l pl-3 border-gray-200">
+					🛡️ Kelola Akun
+					</a>
+					<% } %>
+                </div>
+            </div>
+            <div class="mt-4 md:mt-0 pt-4 border-t border-slate-700">
+                <a href="/logout" class="block text-center bg-rose-600 hover:bg-rose-700 text-xs py-2 px-4 rounded font-bold transition">Keluar🚪</a>
+            </div>
+        </nav>
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto">
